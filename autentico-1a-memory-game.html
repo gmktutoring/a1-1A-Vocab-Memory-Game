@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auténtico 1 – 1A Vocabulary Memory Game</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&display=swap');
+
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark:   #5fcf3a;
+    --green-mid:    #3ea81f;
+    --green-light:  #e8fbe2;
+    --green-accent: #4db82e;
+    --white:        #ffffff;
+    --off-white:    #f5fdf2;
+    --text-dark:    #1a3a0a;
+    --text-mid:     #2a4a15;
+    --amber:        #f0a500;
+    --amber-light:  #fff8e0;
+    --amber-text:   #a06000;
+
+    /* secondary accent — used sparingly for progress, score, achievement */
+    --gold:         #e8b923;
+    --gold-light:   #fdf3da;
+    --gold-dark:    #a8780c;
+
+    --red:          #cc3b3b;
+    --red-light:    #fdeceb;
+
+    /* refined, professional shadow system (cool dark-green tint) */
+    --shadow:       rgba(20,45,10,0.10);
+    --shadow-hover: rgba(20,45,10,0.20);
+    --shadow-lg:    0 20px 50px rgba(20,45,10,0.22);
+
+    --radius-sm:    16px;
+    --radius:       18px;
+    --radius-lg:    26px;
+
+    --font-heading: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+  }
+
+  body {
+    position: relative;
+    font-family: Arial, Verdana, Helvetica, sans-serif;
+    background: var(--off-white);
+    color: var(--text-dark);
+    min-height: 100vh;
+    padding: 18px 16px 48px;
+  }
+
+  /* Very subtle geometric texture (~3% opacity) — purely decorative,
+     sits behind all content and never interferes with readability */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 4L60 32L32 60L4 32Z' fill='none' stroke='%233ea81f' stroke-width='1.4'/%3E%3C/svg%3E");
+    background-size: 64px 64px;
+  }
+
+  /* ── HERO HEADER ── */
+  .page-header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-dark) 55%, var(--green-mid) 100%);
+    color: var(--white);
+    text-align: center;
+    padding: 38px 24px 32px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  /* very low-opacity geometric overlay — professional, not distracting */
+  .hero-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 6L74 40L40 74L6 40Z' fill='none' stroke='%23ffffff' stroke-width='1.3'/%3E%3C/svg%3E");
+    background-size: 80px 80px;
+    pointer-events: none;
+  }
+  .hero-kicker {
+    position: relative;
+    z-index: 1;
+    font-family: 'Poppins', var(--font-heading);
+    font-size: 1.56rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 8px;
+  }
+  .page-header h1 {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 4.2vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    line-height: 1.18;
+  }
+  .page-header p {
+    position: relative;
+    z-index: 1;
+    margin-top: 10px;
+    font-size: clamp(0.82rem, 2vw, 1rem);
+    color: var(--green-light);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* ── MAIN CONTAINER ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 0;
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .stat-box {
+    background: var(--white);
+    border: 1.5px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    text-align: center;
+    box-shadow: 0 4px 14px var(--shadow);
+    min-width: 110px;
+  }
+  .stat-box--accent { border-color: var(--gold-light); }
+  .stat-box--accent .stat-value { color: var(--gold-dark); }
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green-dark);
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1;
+  }
+
+  /* ── BUTTON ROW ── */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--green-dark);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.15s;
+    outline-offset: 3px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-hover); }
+  .btn:focus-visible { outline: 3px solid var(--green-accent); }
+  .btn-primary   { background: var(--green-dark); color: var(--white); }
+  .btn-primary:hover { background: var(--green-mid); }
+  .btn-secondary { background: var(--white); color: var(--green-dark); }
+  .btn-secondary:hover { background: var(--green-light); }
+
+  /* ── ROUND SELECTOR ── */
+  .round-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .btn-round {
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--green-light);
+    background: var(--white);
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+  .btn-round:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-hover); }
+  .btn-round.active {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    color: var(--white);
+  }
+
+  /* ── CARD GRID ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 860px) { .card-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 540px) { .card-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+
+  /* ── CARD FLIP CONTAINER ── */
+  .card {
+    aspect-ratio: 1 / 1.2;
+    perspective: 900px;
+    cursor: pointer;
+    outline: none;
+    border-radius: var(--radius);
+    transition: transform 0.15s;
+  }
+  .card:not(.matched):hover { transform: translateY(-3px); }
+  .card:focus-visible .card-inner {
+    box-shadow: 0 0 0 3px var(--green-accent), 0 4px 14px var(--shadow);
+  }
+
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: var(--radius);
+  }
+
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+
+  /* ── SHARED FACE STYLES ── */
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 8px;
+    overflow: hidden;
+  }
+
+  /* ── CARD BACK ── */
+  /* DEFAULT (English): white bg, green ? — matches English front */
+  .card-back {
+    background: var(--white);
+    border: 2px solid var(--green-light);
+    box-shadow: 0 4px 14px var(--shadow);
+    gap: 6px;
+  }
+  .card-back .question-mark {
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 900;
+    color: var(--green-dark);
+    line-height: 1;
+    user-select: none;
+  }
+  /* SPANISH back: green bg, white ? — matches Spanish front */
+  .lang-es .card-back {
+    background: var(--green-dark);
+    border: 2px solid var(--green-mid);
+  }
+  .lang-es .card-back .question-mark {
+    color: var(--white);
+  }
+
+  /* ── CARD FRONT: SPANISH — green bg, white text ── */
+  .card-front {
+    transform: rotateY(180deg);
+    text-align: center;
+    box-shadow: 0 4px 14px var(--shadow);
+    gap: 4px;
+    position: relative;
+  }
+  .card-front.es {
+    background: var(--green-dark);
+    border: 2px solid var(--green-mid);
+    color: var(--white);
+  }
+
+  .card-front.es .card-text {
+    color: var(--white);
+  }
+  .card-front.es .card-check {
+    color: var(--green-light);
+  }
+
+  /* ── CARD FRONT: ENGLISH — white bg, green text ── */
+  .card-front.en {
+    background: var(--white);
+    border: 2px solid var(--green-light);
+    color: var(--green-dark);
+  }
+
+  .card-front.en .card-text {
+    color: var(--text-dark);
+  }
+  .card-front.en .card-check {
+    color: var(--green-dark);
+  }
+
+  /* .card-lang-tag removed — no ES/EN labels shown */
+
+  /* ── CARD TEXT ── */
+  .card-text {
+    font-size: clamp(0.62rem, 1.35vw, 0.86rem);
+    font-weight: 700;
+    line-height: 1.35;
+    padding: 6px 4px;
+    word-break: break-word;
+    hyphens: auto;
+  }
+
+  /* ── CHECK MARK ── */
+  .card-check {
+    display: none;
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 1rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  /* ── MATCHED STATE ── */
+  .card.matched .card-front.es {
+    background: #3ea81f;        /* slightly deeper green when matched */
+    border-color: var(--green-light);
+    opacity: 0.85;
+  }
+  .card.matched .card-front.en {
+    background: #d4f5c8;
+    border-color: var(--green-dark);
+  }
+  .card.matched .card-check { display: block; }
+
+  /* ── WRONG FLASH (softened: a quick shake + outline, not a punitive recolor) ── */
+  @keyframes cardShake {
+    10%, 90% { transform: translateX(-3px); }
+    20%, 80% { transform: translateX(3px); }
+    30%, 50%, 70% { transform: translateX(-2px); }
+    40%, 60% { transform: translateX(2px); }
+  }
+  .card.wrong { animation: cardShake 0.4s ease; }
+  .card.wrong .card-front {
+    box-shadow: 0 0 0 3px var(--red), 0 4px 14px var(--shadow);
+  }
+
+  /* ── VICTORY MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.48);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 40px 36px 32px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.22);
+    animation: modalPop 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.8); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .modal-emoji  { font-size: 3rem; margin-bottom: 10px; }
+  .modal-title  {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--gold-dark);
+    margin-bottom: 6px;
+  }
+  .modal-subtitle { font-size: 1rem; color: var(--text-mid); margin-bottom: 24px; line-height: 1.5; }
+
+  .modal-stats {
+    background: var(--gold-light);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+  }
+  .modal-stat-label {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--gold-dark); margin-bottom: 4px;
+  }
+  .modal-stat-value { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--gold-dark); }
+
+  .modal-btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .no-select { user-select: none; }
+</style>
+</head>
+<body>
+
+<header class="page-header" role="banner">
+  <div class="hero-pattern" aria-hidden="true"></div>
+  <div class="hero-kicker">Auténtico 1 &middot; Capítulo 1A</div>
+  <h1>Vocabulary Memory Game</h1>
+  <p>Flip two cards to find a matching pair. Turn a white card to reveal an English term; turn a green card to reveal a Spanish term.</p>
+</header>
+
+<main class="container" role="main">
+
+  <div class="round-row" role="region" aria-label="Choose a round">
+    <button class="btn-round active" id="round-core"   data-round="core">Core Expressions &middot; 10 pairs</button>
+    <button class="btn-round"        id="round-gustar" data-round="gustar">Gustar Phrases &middot; 7 pairs</button>
+    <button class="btn-round"        id="round-full"   data-round="full">Full Mix &middot; 17 pairs</button>
+  </div>
+
+  <div class="stats-bar" role="region" aria-label="Game statistics">
+    <div class="stat-box">
+      <div class="stat-label">Attempts</div>
+      <div class="stat-value" id="stat-attempts">0</div>
+    </div>
+    <div class="stat-box stat-box--accent">
+      <div class="stat-label">Matches Found</div>
+      <div class="stat-value" id="stat-matches">0 / 15</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Accuracy</div>
+      <div class="stat-value" id="stat-accuracy">—</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary"   id="btn-restart" aria-label="Restart game with same cards">↺ Restart Game</button>
+    <button class="btn btn-secondary" id="btn-new"     aria-label="Start a new random game">✦ New Random Game</button>
+  </div>
+
+  <div class="card-grid" id="card-grid" role="list" aria-label="Memory game cards"></div>
+
+</main>
+
+<!-- VICTORY MODAL -->
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-emoji" aria-hidden="true">🎉</div>
+    <div class="modal-title" id="modal-title">¡Excelente!</div>
+    <div class="modal-subtitle">You matched all vocabulary pairs.</div>
+    <div class="modal-stats">
+      <div class="modal-stat">
+        <div class="modal-stat-label">Attempts</div>
+        <div class="modal-stat-value" id="modal-attempts">0</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">Accuracy</div>
+        <div class="modal-stat-value" id="modal-accuracy">0%</div>
+      </div>
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn btn-primary"   id="modal-restart" aria-label="Play again with same shuffle">↺ Play Again</button>
+      <button class="btn btn-secondary" id="modal-new"     aria-label="Start a new random game">✦ New Random Game</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── VOCABULARY, SPLIT INTO ROUNDS ──
+  // The "gustar" phrases below are easy to confuse with each other
+  // (they differ by only a word or two), so they're kept in their
+  // own focused round rather than mixed in with everything else.
+  const VOCAB_CORE = [
+    ["¿Qué te gusta hacer?",  "What do you like to do?"],
+    ["¿Qué te gusta más?",    "What do you like better / prefer?"],
+    ["¿Te gusta...?",         "Do you like to...?"],
+    ["¿Y a ti?",              "And you?"],
+    ["ni... ni",              "neither... nor / not... or"],
+    ["o",                     "or"],
+    ["pues",                  "well"],
+    ["sí",                    "yes"],
+    ["también",               "also / too"],
+    ["y",                     "and"]
+  ];
+
+  const VOCAB_GUSTAR = [
+    ["A mí me gusta",         "I like to"],
+    ["A mí me gusta más",     "I like to ___ better / I prefer to"],
+    ["A mí me gusta mucho",   "I like to ___ a lot"],
+    ["A mí también",          "I do too"],
+    ["A mí no me gusta",      "I don't like to"],
+    ["A mí no me gusta nada", "I don't like to ___ at all"],
+    ["A mí tampoco",          "I don't like to either"]
+  ];
+
+  const ROUNDS = {
+    core:   { vocab: VOCAB_CORE },
+    gustar: { vocab: VOCAB_GUSTAR },
+    full:   { vocab: VOCAB_CORE.concat(VOCAB_GUSTAR) }
+  };
+
+  let currentRound   = 'core';                 // default to the easier, distinct-vocab round
+  let PAIRS_PER_GAME = ROUNDS[currentRound].vocab.length;
+
+  // ── STATE ──
+  let activePairs  = [];    // the pairs in play for the current round
+  let cards        = [];    // ordered array of card data
+  let flipped      = [];    // indices of currently face-up unmatched cards (max 2)
+  let matched      = 0;
+  let attempts     = 0;
+  let locked       = false;
+  let savedCards   = null;  // saved card order for Restart
+
+  // ── FISHER-YATES SHUFFLE ──
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ── BUILD CARD ORDER ──
+  // Picks 15 random pairs, creates one ES and one EN card each,
+  // then arranges them so Spanish and English alternate evenly:
+  //   positions 0,2,4,6,… → Spanish
+  //   positions 1,3,5,7,… → English
+  // Both halves are independently shuffled so the pattern is
+  // not spatially predictable.
+  function buildCards() {
+    // Use every pair in the currently selected round (no random subset —
+    // each round is already sized and curated to avoid overload/confusion)
+    const chosen = ROUNDS[currentRound].vocab;
+    activePairs  = chosen;
+    PAIRS_PER_GAME = chosen.length;
+
+    // 2. Build separate Spanish and English card arrays
+    const esCards = chosen.map((pair, pairId) => ({ pairId, lang: 'es', text: pair[0] }));
+    const enCards = chosen.map((pair, pairId) => ({ pairId, lang: 'en', text: pair[1] }));
+
+    // 3. Shuffle each language group independently
+    const shuffledEs = shuffle(esCards);
+    const shuffledEn = shuffle(enCards);
+
+    // 4. Interleave: ES at even slots, EN at odd slots
+    //    [ES0, EN0, ES1, EN1, ES2, EN2, …]
+    const interleaved = [];
+    for (let i = 0; i < PAIRS_PER_GAME; i++) {
+      interleaved.push(shuffledEs[i]); // even index → Spanish
+      interleaved.push(shuffledEn[i]); // odd  index → English
+    }
+
+    return interleaved;
+  }
+
+  // ── RENDER GRID ──
+  function renderGrid() {
+    const grid = document.getElementById('card-grid');
+    grid.innerHTML = '';
+
+    cards.forEach((cardData, index) => {
+      const card = document.createElement('div');
+      card.className = `card no-select lang-${cardData.lang}`;
+      card.dataset.index = index;
+      card.setAttribute('role', 'listitem');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', `Card ${index + 1}: face down. Press Enter or Space to flip.`);
+
+      const inner = document.createElement('div');
+      inner.className = 'card-inner';
+
+      // BACK face (always dark green with ?)
+      const back = document.createElement('div');
+      back.className = 'card-face card-back';
+      back.innerHTML = `<span class="question-mark" aria-hidden="true">?</span>`;
+
+      // FRONT face (ES = green/white reversed; EN = white/green)
+      const front = document.createElement('div');
+      front.className = `card-face card-front ${cardData.lang}`;
+      front.innerHTML = `
+        <span class="card-text">${escHtml(cardData.text)}</span>
+        <span class="card-check" aria-hidden="true">✓</span>`;
+
+      inner.appendChild(back);
+      inner.appendChild(front);
+      card.appendChild(inner);
+      grid.appendChild(card);
+
+      card.addEventListener('click',   () => handleCardClick(index));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick(index); }
+      });
+    });
+  }
+
+  // ── HANDLE CLICK ──
+  // Standard two-card matching: flip one card, then a second.
+  // If they match, both stay face-up. If not, both flip back shortly after.
+  function handleCardClick(index) {
+    if (locked) return;
+    if (flipped.length >= 2) return;          // already 2 up, wait for evaluation
+    if (flipped.includes(index)) return;      // same card clicked twice
+    const el = getEl(index);
+    if (el.classList.contains('matched')) return;
+
+    flipCard(index, true);
+    flipped.push(index);
+    updateAria(index, true);
+
+    if (flipped.length === 2) {
+      const [a, b] = flipped;
+      const cA = cards[a], cB = cards[b];
+      attempts++;
+      updateStats();
+
+      if (cA.pairId === cB.pairId && cA.lang !== cB.lang) {
+        // ✅ MATCH
+        matched++;
+        markMatched(a);
+        markMatched(b);
+        flipped = [];
+        updateStats();
+        if (matched === PAIRS_PER_GAME) setTimeout(showVictory, 500);
+      } else {
+        // ❌ No match — a brief shake + outline (not a harsh recolor),
+        // then flip back quickly so the student isn't left waiting
+        locked = true;
+        getEl(a).classList.add('wrong');
+        getEl(b).classList.add('wrong');
+        setTimeout(() => {
+          flipCard(a, false);
+          flipCard(b, false);
+          getEl(a).classList.remove('wrong');
+          getEl(b).classList.remove('wrong');
+          updateAria(a, false);
+          updateAria(b, false);
+          flipped = [];
+          locked  = false;
+        }, 700);
+      }
+    }
+  }
+
+  // ── HELPERS ──
+  function getEl(i)            { return document.querySelector(`.card[data-index="${i}"]`); }
+  function flipCard(i, up)     { getEl(i).classList.toggle('flipped', up); }
+  function markMatched(i) {
+    const el = getEl(i);
+    el.classList.add('matched');
+    el.setAttribute('tabindex', '-1');
+    el.setAttribute('aria-label', `Matched: ${cards[i].text}`);
+  }
+  function updateAria(i, up) {
+    const el = getEl(i);
+    if (!el.classList.contains('matched')) {
+      el.setAttribute('aria-label', up
+        ? `Card showing: ${cards[i].text}. Press Enter to select.`
+        : `Card ${i + 1}: face down. Press Enter or Space to flip.`);
+    }
+  }
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── STATS ──
+  function updateStats() {
+    document.getElementById('stat-attempts').textContent = attempts;
+    document.getElementById('stat-matches').textContent  = `${matched} / ${PAIRS_PER_GAME}`;
+    const pct = attempts === 0 ? '—' : Math.round((matched / attempts) * 100) + '%';
+    document.getElementById('stat-accuracy').textContent = pct;
+  }
+
+  // ── VICTORY MODAL ──
+  function showVictory() {
+    document.getElementById('modal-attempts').textContent = attempts;
+    document.getElementById('modal-accuracy').textContent = Math.round((matched / attempts) * 100) + '%';
+    document.getElementById('modal').classList.add('visible');
+    document.getElementById('modal-restart').focus();
+  }
+  function hideVictory() { document.getElementById('modal').classList.remove('visible'); }
+
+  // ── INIT ──
+  function initGame(newShuffle) {
+    hideVictory();
+    flipped  = [];
+    matched  = 0;
+    attempts = 0;
+    locked   = false;
+
+    if (newShuffle || !savedCards) {
+      // Build a fresh shuffle of the current round's vocab and save it for Restart
+      cards = buildCards();
+      savedCards = cards.map(c => ({ ...c })); // deep-enough copy
+    } else {
+      // Replay the same card order
+      cards = savedCards.map(c => ({ ...c }));
+    }
+
+    renderGrid();
+    updateStats();
+  }
+
+  // ── BUTTON LISTENERS ──
+  document.getElementById('btn-restart').addEventListener('click',   () => initGame(false));
+  document.getElementById('btn-new').addEventListener('click',       () => initGame(true));
+  document.getElementById('modal-restart').addEventListener('click', () => initGame(false));
+  document.getElementById('modal-new').addEventListener('click',     () => initGame(true));
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal')) hideVictory();
+  });
+
+  // ── ROUND SELECTOR ──
+  // Switching rounds always starts a fresh shuffle of that round's vocab
+  document.querySelectorAll('.btn-round').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const round = btn.dataset.round;
+      if (round === currentRound) return;
+      currentRound = round;
+      savedCards = null; // a saved layout from the old round no longer applies
+      document.querySelectorAll('.btn-round').forEach(b => b.classList.toggle('active', b === btn));
+      initGame(true);
+    });
+  });
+
+  // ── START ──
+  initGame(true);
+</script>
+
+<footer style="max-width:720px;margin:32px auto 0;padding:14px 16px 0;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:0.68rem;line-height:1.5;color:#8a9a82;border-top:1px solid #e8fbe2;">
+  &copy; 2026 GMKTutoring. All Rights Reserved.<br>
+  <strong>Single Teacher License</strong><br>
+  This resource is licensed for use by one teacher. Students of the purchasing teacher may access and use this resource for classroom instruction.<br>
+  Sharing, redistribution, resale, posting online, or providing access to non-enrolled students is prohibited.
+</footer>
+</body>
+</html>
